@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>¿Quieres ser Millonario Bíblico? - Hechos 9</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(ellipse at center, #1a1a4e 0%, #0a0a2e 50%, #000014 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #fff;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .particles {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .particle {
+    position: absolute; width: 4px; height: 4px;
+    background: rgba(255,215,0,0.6); border-radius: 50%;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  #startScreen { text-align: center; z-index: 10; animation: fadeIn 1s ease; }
+  #startScreen h1 {
+    font-family: 'Orbitron', sans-serif; font-size: 2.2em;
+    color: #ffd700;
+    text-shadow: 0 0 20px rgba(255,215,0,0.8), 0 0 40px rgba(255,215,0,0.4);
+    margin-bottom: 10px; line-height: 1.2;
+  }
+  #startScreen h2 { font-size: 1.1em; color: #aab; margin-bottom: 30px; font-weight: 400; }
+  .btn-start {
+    font-family: 'Orbitron', sans-serif; font-size: 1.3em;
+    padding: 18px 50px; border: 2px solid #ffd700;
+    background: linear-gradient(145deg, #2a1a5e, #1a0a3e);
+    color: #ffd700; border-radius: 50px; cursor: pointer;
+    transition: all 0.3s; text-transform: uppercase; letter-spacing: 2px;
+    box-shadow: 0 0 25px rgba(255,215,0,0.3);
+    -webkit-appearance: none;
+  }
+  .btn-start:hover, .btn-start:active {
+    background: linear-gradient(145deg, #ffd700, #ffaa00);
+    color: #1a0a3e; transform: scale(1.05);
+    box-shadow: 0 0 40px rgba(255,215,0,0.7);
+  }
+
+  #gameScreen {
+    display: none; width: 95%; max-width: 700px;
+    z-index: 10; animation: fadeIn 0.5s ease;
+  }
+
+  .top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; padding: 0 5px;
+  }
+  .question-counter {
+    font-family: 'Orbitron', sans-serif; color: #ffd700;
+    font-size: 0.85em; text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  }
+  .prize-display {
+    font-family: 'Orbitron', sans-serif;
+    background: linear-gradient(90deg, #ffd700, #ffaa00);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-size: 1.05em; font-weight: 900;
+  }
+
+  .lifelines-bar {
+    display: flex; justify-content: center; gap: 12px;
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .lifeline-btn {
+    position: relative;
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 16px;
+    border: 2px solid rgba(255,215,0,0.4);
+    background: linear-gradient(145deg, rgba(40,25,90,0.9), rgba(20,12,55,0.95));
+    color: #fff; border-radius: 14px;
+    font-family: 'Poppins', sans-serif; font-size: 0.82em; font-weight: 600;
+    cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.4);
+    -webkit-appearance: none;
+  }
+  .lifeline-btn:hover:not(.used) {
+    border-color: #ffd700;
+    box-shadow: 0 0 20px rgba(255,215,0,0.35);
+    transform: translateY(-2px);
+  }
+  .lifeline-btn:active:not(.used) { transform: scale(0.96); }
+  .lifeline-btn .ll-icon { font-size: 1.4em; }
+  .lifeline-btn .ll-count {
+    position: absolute; top: -6px; right: -6px;
+    background: linear-gradient(135deg, #ffd700, #ff9500);
+    color: #1a0a3e; font-family: 'Orbitron', sans-serif;
+    font-size: 0.7em; font-weight: 900;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(255,215,0,0.5);
+  }
+  .lifeline-btn.used {
+    opacity: 0.3; pointer-events: none;
+    border-color: rgba(255,255,255,0.1);
+    filter: grayscale(1);
+  }
+  .lifeline-btn.flash-use { animation: flashLifeline 0.6s ease; }
+  @keyframes flashLifeline {
+    0%   { box-shadow: 0 0 0 rgba(255,215,0,0); }
+    50%  { box-shadow: 0 0 35px rgba(255,215,0,0.8); border-color: #ffd700; }
+    100% { box-shadow: 0 0 0 rgba(255,215,0,0); }
+  }
+
+  .lifeline-popup {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,10,0.85);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; animation: fadeIn 0.3s ease;
+  }
+  .lifeline-popup-box {
+    background: linear-gradient(145deg, #2a1a6e, #15094a);
+    border: 2px solid #ffd700; border-radius: 24px;
+    padding: 30px 25px; max-width: 420px; width: 90%;
+    text-align: center; position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(255,215,0,0.15);
+    animation: popIn 0.4s ease;
+  }
+  @keyframes popIn {
+    0%   { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .lifeline-popup-box .popup-icon { font-size: 3em; margin-bottom: 10px; }
+  .lifeline-popup-box .popup-title {
+    font-family: 'Orbitron', sans-serif; color: #ffd700;
+    font-size: 1.1em; margin-bottom: 12px;
+  }
+  .lifeline-popup-box .popup-text {
+    font-size: 1em; line-height: 1.6; color: #ddd; margin-bottom: 20px;
+  }
+  .lifeline-popup-box .popup-text strong { color: #ffd700; }
+  .popup-close {
+    padding: 10px 30px; border: 2px solid #ffd700;
+    background: transparent; color: #ffd700;
+    font-family: 'Orbitron', sans-serif; font-size: 0.85em;
+    border-radius: 25px; cursor: pointer; transition: all 0.3s;
+    -webkit-appearance: none;
+  }
+  .popup-close:hover, .popup-close:active { background: #ffd700; color: #1a0a3e; }
+
+  .progress-bar {
+    width: 100%; height: 8px; background: rgba(255,255,255,0.1);
+    border-radius: 10px; margin-bottom: 18px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #ff6b00);
+    border-radius: 10px; transition: width 0.8s ease;
+    box-shadow: 0 0 10px rgba(255,215,0,0.5);
+  }
+
+  .question-box {
+    background: linear-gradient(145deg, rgba(30,20,80,0.9), rgba(15,10,50,0.95));
+    border: 2px solid rgba(255,215,0,0.4); border-radius: 20px;
+    padding: 22px 18px; text-align: center; margin-bottom: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,215,0,0.2);
+  }
+  .question-text { font-size: 1.1em; line-height: 1.5; font-weight: 600; }
+
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .option-btn {
+    position: relative; padding: 15px 14px;
+    border: 2px solid rgba(255,215,0,0.3);
+    background: linear-gradient(145deg, rgba(30,20,80,0.8), rgba(20,10,60,0.9));
+    color: #fff; border-radius: 15px; font-size: 0.92em;
+    font-family: 'Poppins', sans-serif; cursor: pointer;
+    transition: all 0.3s; text-align: left;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3); overflow: hidden;
+    -webkit-appearance: none;
+  }
+  .option-btn::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(145deg, rgba(255,215,0,0.05), transparent);
+    pointer-events: none;
+  }
+  .option-btn:active { transform: scale(0.97); }
+  .option-btn:not(.disabled):not(.eliminated):hover {
+    border-color: #ffd700;
+    box-shadow: 0 4px 25px rgba(255,215,0,0.3);
+    transform: translateY(-2px);
+  }
+  .option-letter {
+    font-family: 'Orbitron', sans-serif; color: #ffd700;
+    font-weight: 700; margin-right: 8px; font-size: 1em;
+  }
+  .option-btn.correct {
+    border-color: #00ff88;
+    background: linear-gradient(145deg, rgba(0,180,80,0.5), rgba(0,120,50,0.6));
+    box-shadow: 0 0 30px rgba(0,255,100,0.4);
+    animation: pulseCorrect 0.6s ease;
+  }
+  .option-btn.wrong {
+    border-color: #ff4444;
+    background: linear-gradient(145deg, rgba(180,0,0,0.5), rgba(120,0,0,0.6));
+    box-shadow: 0 0 30px rgba(255,50,50,0.4);
+    animation: shake 0.5s ease;
+  }
+  .option-btn.disabled { pointer-events: none; opacity: 0.6; }
+  .option-btn.eliminated {
+    pointer-events: none; opacity: 0.15;
+    transform: scale(0.95); filter: grayscale(1);
+    transition: all 0.5s ease;
+  }
+
+  .feedback {
+    text-align: center; margin-top: 15px; min-height: 55px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .feedback-text { font-size: 1.15em; font-weight: 700; animation: fadeIn 0.4s ease; }
+  .feedback-text.correct { color: #00ff88; }
+  .feedback-text.wrong   { color: #ff4444; }
+  .feedback-comment {
+    font-size: 0.92em; color: #ccc; margin-top: 5px;
+    font-style: italic; animation: fadeIn 0.6s ease;
+  }
+  .btn-next {
+    margin-top: 12px; padding: 12px 35px;
+    border: 2px solid #ffd700; background: transparent;
+    color: #ffd700; font-family: 'Orbitron', sans-serif;
+    font-size: 0.88em; border-radius: 30px; cursor: pointer;
+    transition: all 0.3s; animation: fadeIn 0.5s ease;
+    -webkit-appearance: none;
+  }
+  .btn-next:hover, .btn-next:active { background: #ffd700; color: #1a0a3e; }
+
+  #endScreen {
+    display: none; text-align: center; z-index: 10; animation: fadeIn 1s ease;
+  }
+  #endScreen h1 { font-family: 'Orbitron', sans-serif; font-size: 1.9em; margin-bottom: 10px; }
+  #endScreen .final-score {
+    font-family: 'Orbitron', sans-serif; font-size: 2.8em; font-weight: 900;
+    background: linear-gradient(90deg, #ffd700, #ff6b00);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin: 20px 0;
+  }
+  #endScreen .final-msg {
+    font-size: 1.05em; color: #ccc; margin-bottom: 25px;
+    max-width: 420px; margin-left: auto; margin-right: auto; line-height: 1.5;
+  }
+  #endScreen .stats-row {
+    display: flex; justify-content: center; gap: 25px;
+    margin-bottom: 25px; flex-wrap: wrap;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 14px; padding: 14px 22px; text-align: center;
+  }
+  .stat-box .stat-num { font-family: 'Orbitron', sans-serif; font-size: 1.8em; color: #ffd700; }
+  .stat-box .stat-label { font-size: 0.8em; color: #aaa; margin-top: 2px; }
+
+  .confetti-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 100;
+  }
+  .confetti-piece {
+    position: absolute; width: 10px; height: 10px; top: -10px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .floating-emoji {
+    position: fixed; font-size: 2.5em;
+    animation: emojiUp 1.5s ease-out forwards;
+    pointer-events: none; z-index: 50;
+  }
+  @keyframes emojiUp {
+    0%   { opacity: 1; transform: translateY(0) scale(0.5); }
+    50%  { opacity: 1; transform: translateY(-80px) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-160px) scale(0.8); }
+  }
+
+  .friend-timer {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .friend-timer-circle {
+    width: 100px; height: 100px; position: relative;
+  }
+  .friend-timer-circle svg {
+    transform: rotate(-90deg); width: 100px; height: 100px;
+  }
+  .friend-timer-circle .timer-bg {
+    fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 6;
+  }
+  .friend-timer-circle .timer-fg {
+    fill: none; stroke: #ffd700; stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 283;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear;
+  }
+  .friend-timer-num {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.2em; font-weight: 900; color: #ffd700;
+  }
+  .friend-timer-label {
+    font-size: 0.95em; color: #ccc;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseCorrect {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.04); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-8px); }
+    40%      { transform: translateX(8px); }
+    60%      { transform: translateX(-5px); }
+    80%      { transform: translateX(5px); }
+  }
+
+  @media (max-width: 600px) {
+    .options-grid { grid-template-columns: 1fr; }
+    #startScreen h1 { font-size: 1.5em; }
+    .question-text { font-size: 0.98em; }
+    .lifeline-btn { padding: 8px 12px; font-size: 0.75em; }
+    .lifeline-btn .ll-icon { font-size: 1.2em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- INICIO -->
+<div id="startScreen">
+  <h1>📖 ¿QUIERES SER<br>MILLONARIO BÍBLICO?</h1>
+  <h2>Hechos 9 — Tabita y Pedro en Jope</h2>
+  <button class="btn-start" id="btnStart">▶ JUGAR</button>
+</div>
+
+<!-- JUEGO -->
+<div id="gameScreen">
+  <div class="top-bar">
+    <span class="question-counter" id="counter">Pregunta 1 / 12</span>
+    <span class="prize-display" id="prize">🏆 0 pts</span>
+  </div>
+
+  <div class="lifelines-bar">
+    <button class="lifeline-btn" id="llFriend">
+      <span class="ll-icon">🙋</span>
+      <span class="ll-text">Compañero</span>
+      <span class="ll-count" id="llFriendCount">3</span>
+    </button>
+    <button class="lifeline-btn" id="llFifty">
+      <span class="ll-icon">✂️</span>
+      <span class="ll-text">50:50</span>
+      <span class="ll-count" id="llFiftyCount">2</span>
+    </button>
+    <button class="lifeline-btn" id="llHint">
+      <span class="ll-icon">💡</span>
+      <span class="ll-text">Pista</span>
+      <span class="ll-count" id="llHintCount">2</span>
+    </button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="question-box">
+    <p class="question-text" id="questionText"></p>
+  </div>
+
+  <div class="options-grid" id="optionsGrid"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<!-- FINAL -->
+<div id="endScreen">
+  <h1 id="endTitle"></h1>
+  <div class="final-score" id="finalScore"></div>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num" id="statCorrect">0</div>
+      <div class="stat-label">Aciertos</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statWrong">0</div>
+      <div class="stat-label">Fallos</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statLifelines">0</div>
+      <div class="stat-label">Comodines</div>
+    </div>
+  </div>
+  <p class="final-msg" id="finalMsg"></p>
+  <button class="btn-start" id="btnRestart">🔄 JUGAR DE NUEVO</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ===========================
+  //          DATOS
+  // ===========================
+  var questions = [
+    { q: "¿Cómo se llamaba Tabita en griego?", options: ["María", "Bernabé", "Dorcas", "Lidia"], correct: 2, hint: "Su nombre griego significa un animal elegante y veloz… 🦌" },
+    { q: "¿Qué significado tiene el nombre Dorcas?", options: ["Paloma", "Gacela", "Leona", "Reina"], correct: 1, hint: "Es un animal ágil y elegante que vive en el campo… no ruge ni vuela." },
+    { q: "¿En qué ciudad vivía Tabita?", options: ["Jerusalén", "Cesarea", "Jope", "Antioquía"], correct: 2, hint: "Es una ciudad costera, y su nombre tiene solo 4 letras." },
+    { q: "¿Por qué era famosa Tabita entre los creyentes de Jope?", options: ["Por predicar en la sinagoga", "Por coser ropa y repartir limosnas", "Por escribir cartas apostólicas", "Por liderar un coro"], correct: 1, hint: "Piensa en agujas, hilos y mucha generosidad… 🧵💰" },
+    { q: "Cuando Tabita murió, ¿qué hicieron sus amigas con su cuerpo?", options: ["Lo quemaron", "Lo enterraron de inmediato", "Lo lavaron y lo pusieron en una sala", "Lo llevaron a Jerusalén"], correct: 2, hint: "La prepararon con cuidado y la colocaron en un aposento alto… esperando algo." },
+    { q: "¿Desde qué pueblo enviaron a buscar a Pedro?", options: ["Cesarea", "Lida", "Tarso", "Samaria"], correct: 1, hint: "Pedro había sanado a Eneas en ese pueblo. Empieza por L… 🔤" },
+    { q: "Al llegar Pedro, ¿qué le mostraron las viudas?", options: ["Una carta de Tabita", "La casa donde vivía", "Las túnicas y vestidos que ella había cosido", "Un cofre con dinero"], correct: 2, hint: "Las viudas querían enseñarle el trabajo manual que Tabita hacía para ellas… 👗" },
+    { q: "¿Qué pidió Pedro antes de decir «Tabita, levántate»?", options: ["Que cantaran himnos", "Que todos salieran de la habitación", "Que trajesen agua bendita", "Que tocaran trompetas"], correct: 1, hint: "Pedro quiso quedarse solo, sin público… necesitaba privacidad para orar. 🚪" },
+    { q: "¿Qué hizo Pedro justo antes de mandar a Tabita que se levantara?", options: ["Dio un sermón", "Señaló al cielo", "Oró a Dios", "Lavó sus pies"], correct: 2, hint: "Se puso de rodillas para hablar con Dios antes de hablar con Tabita… 🙏" },
+    { q: "¿Cuál fue la reacción de la gente cuando Tabita abrió los ojos?", options: ["Se enojaron", "Se maravillaron y creyeron en el Señor", "La ignoraron", "La llevaron de nuevo a la tumba"], correct: 1, hint: "Fue algo tan increíble que cambió lo que pensaban sobre Jesús… ✨" },
+    { q: "¿Qué valor representa principalmente la vida de Tabita?", options: ["Valor en la batalla", "Servicio y caridad", "Sabiduría para debatir", "Riqueza financiera"], correct: 1, hint: "Piensa en lo que hacía: coser para otros, dar limosnas… eso es 💛 puro." },
+    { q: "¿Qué aprendemos de la actitud de Pedro en esta historia?", options: ["Actuar sin pensar", "Depender del poder de Dios y orar primero", "Buscar fama personal", "Ignorar las señales de Dios"], correct: 1, hint: "Pedro NO hizo nada por su cuenta. Primero habló con Dios y luego actuó… 🙏" }
+  ];
+
+  var letters = ['A', 'B', 'C', 'D'];
+  var prizes = [100, 200, 500, 1000, 2000, 5000, 10000, 25000, 50000, 100000, 500000, 1000000];
+
+  var correctComments = [
+    "🔥 ¡IMPRESIONANTE! ¡Conoces bien la Biblia!",
+    "🎯 ¡Clavado! ¡Eso sí es puntería divina!",
+    "⭐ ¡Bravo! ¡Los ángeles están aplaudiendo!",
+    "💪 ¡Fuerte como Sansón! ¡Qué crack!",
+    "🏆 ¡Excelente! ¡Tabita estaría orgullosa!",
+    "🚀 ¡Imparable! ¡Vas camino al millón!",
+    "🧠 ¡Cerebro bíblico activado!",
+    "😎 ¡Fácil fácil! ¡Esto es pan comido!",
+    "🎉 ¡Maravilloso! ¡Sigue así, campeón/a!",
+    "✨ ¡Brillante como las estrellas que Dios creó!",
+    "🙌 ¡Pedro aplaudiría tu respuesta!",
+    "🌟 ¡Eres una estrella del conocimiento bíblico!"
+  ];
+  var wrongComments = [
+    "😅 ¡Ups! ¡Habrá que repasar Hechos 9!",
+    "🤦 ¡Ay, ay, ay! ¡Esa no era! ¡Pero no pasa nada!",
+    "😱 ¡Nooo! ¡Casi casi… pero no!",
+    "🙈 ¡Fallaste! Pero tranqui, Dios perdona 😄",
+    "💔 ¡Se rompió la racha! ¡A por la siguiente!",
+    "😬 ¡Error! ¡Pero aprendemos de los errores!",
+    "🤔 ¡Mmm… interesante elección! Pero incorrecta 😜",
+    "😂 ¡Esa respuesta fue más perdida que Jonás en el mar!",
+    "🐟 ¡Ups! ¡Ni Jonás se equivocó tanto! (Bueno, sí)",
+    "📖 ¡Hora de abrir la Biblia y repasar!",
+    "😄 ¡No te preocupes! ¡Ni los apóstoles eran perfectos!",
+    "🌊 ¡Naufragaste en esta pregunta! ¡A la siguiente!"
+  ];
+
+  var FRIEND_TIMER_SECONDS = 30;
+
+  // ===========================
+  //         ESTADO
+  // ===========================
+  var currentQ = 0;
+  var score = 0;
+  var totalCorrect = 0;
+  var answered = false;
+  var lifelinesUsed = 0;
+  var lifelines = { friend: 3, fifty: 2, hint: 2 };
+  var fiftyUsedThisQ = false;
+  var friendTimerInterval = null;
+
+  // ===========================
+  //     AUDIO (SEGURO PARA iOS)
+  // ===========================
+  var audioCtx = null;
+
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        audioCtx = new AC();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+    } catch(e) {
+      audioCtx = null;
+    }
+  }
+
+  function playTone(freq, dur, type, vol) {
+    if (!audioCtx) return;
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      type = type || 'sine';
+      vol = vol || 0.15;
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch(e) {}
+  }
+
+  function playCorrectSound() {
+    playTone(523,.15,'sine',.2);
+    setTimeout(function(){ playTone(659,.15,'sine',.2); },100);
+    setTimeout(function(){ playTone(784,.15,'sine',.2); },200);
+    setTimeout(function(){ playTone(1047,.35,'sine',.25); },300);
+  }
+  function playWrongSound() {
+    playTone(330,.3,'sawtooth',.12);
+    setTimeout(function(){ playTone(260,.3,'sawtooth',.12); },200);
+    setTimeout(function(){ playTone(200,.5,'sawtooth',.1); },400);
+  }
+  function playClickSound() { playTone(800,.08,'sine',.1); }
+  function playStartSound() {
+    var notes = [523,659,784,1047,784,1047];
+    notes.forEach(function(n,i){ setTimeout(function(){ playTone(n,.2,'sine',.15); }, i*120); });
+  }
+  function playVictorySound() {
+    var notes = [523,587,659,698,784,880,988,1047];
+    notes.forEach(function(n,i){ setTimeout(function(){ playTone(n,.25,'triangle',.18); }, i*100); });
+  }
+  function playLifelineSound() {
+    playTone(880,.1,'sine',.15);
+    setTimeout(function(){ playTone(1100,.1,'sine',.15); },80);
+    setTimeout(function(){ playTone(1320,.2,'sine',.18); },160);
+  }
+  function playTickSound() { playTone(1000,.05,'sine',.08); }
+  function playTimeUpSound() {
+    playTone(600,.15,'triangle',.15);
+    setTimeout(function(){ playTone(500,.15,'triangle',.15); },120);
+    setTimeout(function(){ playTone(400,.3,'triangle',.12); },240);
+  }
+
+  // ===========================
+  //        VISUAL FX
+  // ===========================
+  function createParticles() {
+    var c = document.getElementById('particles');
+    for (var i = 0; i < 30; i++) {
+      var p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random()*100 + '%';
+      p.style.animationDuration = (4+Math.random()*8) + 's';
+      p.style.animationDelay = Math.random()*5 + 's';
+      var size = (2+Math.random()*4) + 'px';
+      p.style.width = size;
+      p.style.height = size;
+      c.appendChild(p);
+    }
+  }
+
+  function launchConfetti(count) {
+    count = count || 60;
+    var cont = document.createElement('div');
+    cont.className = 'confetti-container';
+    document.body.appendChild(cont);
+    var cols = ['#ffd700','#ff6b6b','#48dbfb','#ff9ff3','#00ff88','#ff9f43','#fff'];
+    for(var i = 0; i < count; i++){
+      var c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random()*100 + '%';
+      c.style.background = cols[Math.floor(Math.random()*cols.length)];
+      c.style.animationDuration = (1.5+Math.random()*2) + 's';
+      c.style.animationDelay = Math.random()*0.5 + 's';
+      c.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+      var s = (6+Math.random()*8) + 'px';
+      c.style.width = s;
+      c.style.height = s;
+      cont.appendChild(c);
+    }
+    setTimeout(function(){ cont.remove(); }, 4000);
+  }
+
+  function floatEmoji(emoji, x, y){
+    var el = document.createElement('div');
+    el.className = 'floating-emoji';
+    el.textContent = emoji;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 1600);
+  }
+
+  // ===========================
+  //        COMODINES
+  // ===========================
+  function updateLifelineUI() {
+    document.getElementById('llFriendCount').textContent = lifelines.friend;
+    document.getElementById('llFriend').classList.toggle('used', lifelines.friend <= 0);
+    document.getElementById('llFiftyCount').textContent = lifelines.fifty;
+    document.getElementById('llFifty').classList.toggle('used', lifelines.fifty <= 0);
+    document.getElementById('llHintCount').textContent = lifelines.hint;
+    document.getElementById('llHint').classList.toggle('used', lifelines.hint <= 0);
+  }
+
+  function flashBtn(id) {
+    var el = document.getElementById(id);
+    el.classList.add('flash-use');
+    setTimeout(function(){ el.classList.remove('flash-use'); }, 700);
+  }
+
+  function useLifeline(type) {
+    initAudio();
+    if (answered) return;
+    var q = questions[currentQ];
+
+    if (type === 'friend' && lifelines.friend > 0) {
+      lifelines.friend--;
+      lifelinesUsed++;
+      playLifelineSound();
+      flashBtn('llFriend');
+      showFriendPopup();
+    }
+    else if (type === 'fifty' && lifelines.fifty > 0 && !fiftyUsedThisQ) {
+      lifelines.fifty--;
+      lifelinesUsed++;
+      fiftyUsedThisQ = true;
+      playLifelineSound();
+      flashBtn('llFifty');
+      var btns = document.querySelectorAll('.option-btn');
+      var wrongIdxs = [];
+      btns.forEach(function(b, i) {
+        if (i !== q.correct && !b.classList.contains('eliminated')) wrongIdxs.push(i);
+      });
+      wrongIdxs.sort(function(){ return Math.random() - 0.5; });
+      wrongIdxs.slice(0, 2).forEach(function(idx, i) {
+        setTimeout(function() {
+          btns[idx].classList.add('eliminated');
+          playTone(300 - i * 50, 0.15, 'triangle', 0.1);
+        }, i * 300);
+      });
+    }
+    else if (type === 'hint' && lifelines.hint > 0) {
+      lifelines.hint--;
+      lifelinesUsed++;
+      playLifelineSound();
+      flashBtn('llHint');
+      showPopup('💡', '¡PISTA!', q.hint);
+    }
+
+    updateLifelineUI();
+  }
+
+  // ===========================
+  //   POPUP COMPAÑERO (TIMER)
+  // ===========================
+  function showFriendPopup() {
+    closeFriendPopup();
+
+    var remaining = FRIEND_TIMER_SECONDS;
+    var circumference = 2 * Math.PI * 45;
+
+    var popup = document.createElement('div');
+    popup.className = 'lifeline-popup';
+    popup.id = 'friendPopup';
+    popup.innerHTML =
+      '<div class="lifeline-popup-box">' +
+        '<div class="popup-icon">🙋</div>' +
+        '<div class="popup-title">¡PREGUNTA A UN COMPAÑERO!</div>' +
+        '<div class="popup-text">Tienes <strong>' + FRIEND_TIMER_SECONDS + ' segundos</strong> para preguntar a alguien de la sala.<br>¡Que te ayude!</div>' +
+        '<div class="friend-timer">' +
+          '<div class="friend-timer-circle">' +
+            '<svg viewBox="0 0 100 100">' +
+              '<circle class="timer-bg" cx="50" cy="50" r="45"/>' +
+              '<circle class="timer-fg" id="timerCircle" cx="50" cy="50" r="45" style="stroke-dasharray:' + circumference + '; stroke-dashoffset:0"/>' +
+            '</svg>' +
+            '<span class="friend-timer-num" id="timerNum">' + remaining + '</span>' +
+          '</div>' +
+          '<span class="friend-timer-label" id="friendTimerLabel">⏱️ Tiempo restante</span>' +
+        '</div>' +
+        '<br>' +
+        '<button class="popup-close" id="friendCloseBtn">¡YA LO TENGO! ✓</button>' +
+      '</div>';
+
+    document.body.appendChild(popup);
+
+    document.getElementById('friendCloseBtn').addEventListener('touchstart', function(e){
+      e.preventDefault();
+      closeFriendPopup();
+    });
+    document.getElementById('friendCloseBtn').addEventListener('click', function(e){
+      e.preventDefault();
+      closeFriendPopup();
+    });
+
+    popup.addEventListener('touchstart', function(e){
+      if (e.target === popup) { e.preventDefault(); closeFriendPopup(); }
+    });
+    popup.addEventListener('click', function(e){
+      if (e.target === popup) closeFriendPopup();
+    });
+
+    friendTimerInterval = setInterval(function() {
+      remaining--;
+      var numEl = document.getElementById('timerNum');
+      var circleEl = document.getElementById('timerCircle');
+      if (!numEl || !circleEl) { clearInterval(friendTimerInterval); return; }
+
+      numEl.textContent = remaining;
+      var offset = circumference * (1 - remaining / FRIEND_TIMER_SECONDS);
+      circleEl.style.strokeDashoffset = offset;
+
+      if (remaining <= 5) {
+        circleEl.style.stroke = '#ff4444';
+        numEl.style.color = '#ff4444';
+        playTickSound();
+      } else if (remaining <= 10) {
+        circleEl.style.stroke = '#ff9f43';
+        numEl.style.color = '#ff9f43';
+        playTickSound();
+      }
+
+      if (remaining <= 0) {
+        clearInterval(friendTimerInterval);
+        friendTimerInterval = null;
+        playTimeUpSound();
+        numEl.textContent = '0';
+        var label = document.getElementById('friendTimerLabel');
+        if (label) label.textContent = '⏰ ¡Se acabó el tiempo!';
+        var closeBtn = document.getElementById('friendCloseBtn');
+        if (closeBtn) closeBtn.textContent = 'CERRAR ✓';
+      }
+    }, 1000);
+  }
+
+  function closeFriendPopup() {
+    if (friendTimerInterval) { clearInterval(friendTimerInterval); friendTimerInterval = null; }
+    var popup = document.getElementById('friendPopup');
+    if (popup) popup.remove();
+  }
+
+  // ===========================
+  //    POPUP GENÉRICO (PISTA)
+  // ===========================
+  function showPopup(icon, title, text) {
+    var existing = document.querySelector('.lifeline-popup');
+    if (existing) existing.remove();
+
+    var popup = document.createElement('div');
+    popup.className = 'lifeline-popup';
+    popup.innerHTML =
+      '<div class="lifeline-popup-box">' +
+        '<div class="popup-icon">' + icon + '</div>' +
+        '<div class="popup-title">' + title + '</div>' +
+        '<div class="popup-text">' + text + '</div>' +
+        '<button class="popup-close" id="popupCloseBtn">ENTENDIDO ✓</button>' +
+      '</div>';
+
+    document.body.appendChild(popup);
+
+    document.getElementById('popupCloseBtn').addEventListener('touchstart', function(e){
+      e.preventDefault();
+      popup.remove();
+    });
+    document.getElementById('popupCloseBtn').addEventListener('click', function(e){
+      e.preventDefault();
+      popup.remove();
+    });
+    popup.addEventListener('touchstart', function(e){
+      if (e.target === popup) { e.preventDefault(); popup.remove(); }
+    });
+    popup.addEventListener('click', function(e){
+      if (e.target === popup) popup.remove();
+    });
+  }
+
+  // ===========================
+  //          JUEGO
+  // ===========================
+  function startGame() {
+    initAudio();
+    currentQ = 0; score = 0; totalCorrect = 0; answered = false;
+    lifelinesUsed = 0;
+    lifelines = { friend: 3, fifty: 2, hint: 2 };
+    fiftyUsedThisQ = false;
+    closeFriendPopup();
+
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('endScreen').style.display = 'none';
+    var gs = document.getElementById('gameScreen');
+    gs.style.display = 'block';
+    gs.style.animation = 'none';
+    setTimeout(function(){ gs.style.animation = 'fadeIn 0.5s ease'; }, 20);
+    playStartSound();
+    updateLifelineUI();
+    showQuestion();
+  }
+
+  function showQuestion() {
+    answered = false;
+    fiftyUsedThisQ = false;
+    var q = questions[currentQ];
+    document.getElementById('counter').textContent = 'Pregunta ' + (currentQ+1) + ' / ' + questions.length;
+    document.getElementById('prize').textContent = '🏆 ' + score.toLocaleString() + ' pts';
+    document.getElementById('progressFill').style.width = ((currentQ)/questions.length*100) + '%';
+    document.getElementById('questionText').textContent = q.q;
+    document.getElementById('feedback').innerHTML = '';
+
+    var grid = document.getElementById('optionsGrid');
+    grid.innerHTML = '';
+    q.options.forEach(function(opt, i) {
+      var btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = '<span class="option-letter">' + letters[i] + ':</span> ' + opt;
+      btn.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+        selectAnswer(i);
+      });
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        selectAnswer(i);
+      });
+      grid.appendChild(btn);
+    });
+
+    updateLifelineUI();
+  }
+
+  function selectAnswer(index) {
+    if (answered) return;
+    answered = true;
+    initAudio();
+    playClickSound();
+
+    closeFriendPopup();
+    var existingPopup = document.querySelector('.lifeline-popup');
+    if (existingPopup) existingPopup.remove();
+
+    var q = questions[currentQ];
+    var btns = document.querySelectorAll('.option-btn');
+    var feedback = document.getElementById('feedback');
+
+    btns.forEach(function(b){ b.classList.add('disabled'); });
+
+    btns[index].style.borderColor = '#ffd700';
+    btns[index].style.boxShadow = '0 0 25px rgba(255,215,0,0.6)';
+
+    setTimeout(function() {
+      var isLast = currentQ >= questions.length - 1;
+      var nextBtnHTML = isLast
+        ? '<button class="btn-next" id="btnNext">VER RESULTADO 🏆</button>'
+        : '<button class="btn-next" id="btnNext">SIGUIENTE ➡️</button>';
+
+      if (index === q.correct) {
+        btns[index].classList.add('correct');
+        playCorrectSound();
+        totalCorrect++;
+        score += prizes[currentQ];
+        document.getElementById('prize').textContent = '🏆 ' + score.toLocaleString() + ' pts';
+
+        var comment = correctComments[Math.floor(Math.random()*correctComments.length)];
+        feedback.innerHTML =
+          '<p class="feedback-text correct">✅ ¡CORRECTO!</p>' +
+          '<p class="feedback-comment">' + comment + '</p>' +
+          nextBtnHTML;
+
+        launchConfetti(25);
+        var r = btns[index].getBoundingClientRect();
+        var emojis = ['🎉','⭐','✨'];
+        emojis.forEach(function(em, i){
+          setTimeout(function(){ floatEmoji(em, r.left+Math.random()*r.width, r.top); }, i*200);
+        });
+      } else {
+        btns[index].classList.add('wrong');
+        btns[q.correct].classList.add('correct');
+        playWrongSound();
+
+        var comment2 = wrongComments[Math.floor(Math.random()*wrongComments.length)];
+        feedback.innerHTML =
+          '<p class="feedback-text wrong">❌ ¡INCORRECTO!</p>' +
+          '<p class="feedback-comment">' + comment2 + '</p>' +
+          '<p style="color:#aaa;margin-top:5px;font-size:0.85em;">La respuesta era: <strong style="color:#00ff88">' + letters[q.correct] + ') ' + q.options[q.correct] + '</strong></p>' +
+          nextBtnHTML;
+
+        var r2 = btns[index].getBoundingClientRect();
+        floatEmoji('💥', r2.left + r2.width/2, r2.top);
+      }
+
+      // Vincular botón siguiente
+      var nextBtn = document.getElementById('btnNext');
+      if (nextBtn) {
+        var action = isLast ? endGame : nextQuestion;
+        nextBtn.addEventListener('touchstart', function(e){ e.preventDefault(); action(); });
+        nextBtn.addEventListener('click', function(e){ e.preventDefault(); action(); });
+      }
+    }, 800);
+  }
+
+  function nextQuestion() {
+    currentQ++;
+    var gs = document.getElementById('gameScreen');
+    gs.style.animation = 'none';
+    setTimeout(function(){ gs.style.animation = 'fadeIn 0.5s ease'; showQuestion(); }, 20);
+  }
+
+  function endGame() {
+    document.getElementById('gameScreen').style.display = 'none';
+    var end = document.getElementById('endScreen');
+    end.style.display = 'block';
+    end.style.animation = 'none';
+    setTimeout(function(){ end.style.animation = 'fadeIn 1s ease'; }, 20);
+
+    document.getElementById('finalScore').textContent = score.toLocaleString() + ' puntos';
+    document.getElementById('statCorrect').textContent = totalCorrect;
+    document.getElementById('statWrong').textContent = questions.length - totalCorrect;
+    document.getElementById('statLifelines').textContent = lifelinesUsed;
+
+    var pct = totalCorrect / questions.length;
+    var title, msg;
+    if (pct === 1) {
+      title = "🏆 ¡¡MILLONARIO BÍBLICO!! 🏆";
+      msg = "¡PERFECTO! ¡Has acertado TODAS! ¡Eres un/a experto/a en Hechos 9! ¡Tabita estaría orgullosa de ti!";
+      playVictorySound(); launchConfetti(150); setTimeout(function(){ launchConfetti(100); },1000);
+    } else if (pct >= 0.75) {
+      title = "🌟 ¡FANTÁSTICO!";
+      msg = "Has acertado " + totalCorrect + " de " + questions.length + ". ¡Casi perfecto! ¡Gran conocimiento de la historia de Tabita y Pedro!";
+      playVictorySound(); launchConfetti(80);
+    } else if (pct >= 0.5) {
+      title = "👏 ¡BUEN TRABAJO!";
+      msg = "Has acertado " + totalCorrect + " de " + questions.length + ". ¡Nada mal! Repasa Hechos 9 y la próxima vez llegarás al millón.";
+      playCorrectSound(); launchConfetti(40);
+    } else {
+      title = "📖 ¡A SEGUIR ESTUDIANDO!";
+      msg = "Has acertado " + totalCorrect + " de " + questions.length + ". ¡No te desanimes! Abre tu Biblia en Hechos 9:36-43, repasa y vuelve a intentarlo.";
+    }
+    document.getElementById('endTitle').textContent = title;
+    document.getElementById('finalMsg').textContent = msg;
+  }
+
+  // ===========================
+  //          INIT
+  // ===========================
+  createParticles();
+</script>
+</body>
+</html>
